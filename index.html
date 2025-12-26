@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rickettsia Study Dashboard</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts - Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            font-family: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            min-height: 100vh;
+        }
+        
+        /* Glassmorphism Card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 16px;
+            box-shadow: 
+                0 4px 6px -1px rgba(0, 0, 0, 0.1),
+                0 2px 4px -1px rgba(0, 0, 0, 0.06),
+                0 10px 40px -10px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Sticky Header Table */
+        .sticky-table-container {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .table-scroll {
+            overflow-x: auto;
+            overflow-y: visible;
+            max-height: 70vh;
+        }
+        
+        .table-scroll thead th {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+        
+        .table-scroll tbody tr {
+            transition: all 0.2s ease;
+        }
+        
+        .table-scroll tbody tr:hover {
+            background: linear-gradient(90deg, rgba(59, 130, 246, 0.08) 0%, rgba(251, 191, 36, 0.08) 100%);
+            transform: scale(1.005);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        /* Zebra Striping - Subtle */
+        .table-scroll tbody tr:nth-child(even) {
+            background: rgba(248, 250, 252, 0.8);
+        }
+        
+        .table-scroll tbody tr:nth-child(even):hover {
+            background: linear-gradient(90deg, rgba(59, 130, 246, 0.08) 0%, rgba(251, 191, 36, 0.08) 100%);
+        }
+        
+        /* Pill Badges */
+        .pill-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.025em;
+            text-transform: uppercase;
+        }
+        
+        /* Badge Color Variants */
+        .badge-aerobe {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            color: #1e40af;
+            border: 1px solid #93c5fd;
+        }
+        
+        .badge-anaerobe {
+            background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%);
+            color: #9d174d;
+            border: 1px solid #f9a8d4;
+        }
+        
+        .badge-fermenter {
+            background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+        
+        .badge-nonfermenter {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            color: #92400e;
+            border: 1px solid #fcd34d;
+        }
+        
+        .badge-motile {
+            background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+            color: #3730a3;
+            border: 1px solid #a5b4fc;
+        }
+        
+        .badge-nonmotile {
+            background: linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%);
+            color: #374151;
+            border: 1px solid #d1d5db;
+        }
+        
+        /* Gram Stain Badges */
+        .gram-positive {
+            background: linear-gradient(135deg, #6d28d9 0%, #5b21b6 100%);
+            color: white;
+            border: none;
+            box-shadow: 0 2px 8px rgba(109, 40, 217, 0.4);
+        }
+        
+        .gram-negative {
+            background: linear-gradient(135deg, #fb7185 0%, #f43f5e 100%);
+            color: white;
+            border: none;
+            box-shadow: 0 2px 8px rgba(251, 113, 133, 0.4);
+        }
+        
+        /* Feature Indicators */
+        .feature-yes {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #16a34a;
+            font-weight: 600;
+        }
+        
+        .feature-yes i {
+            background: #dcfce7;
+            padding: 6px;
+            border-radius: 50%;
+            font-size: 14px;
+        }
+        
+        .feature-no {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #6b7280;
+            font-weight: 500;
+        }
+        
+        .feature-no i {
+            background: #f3f4f6;
+            padding: 6px;
+            border-radius: 50%;
+            font-size: 14px;
+        }
+        
+        /* Morphology Icons */
+        .morphology-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            font-size: 18px;
+        }
+        
+        .morphology-cocci {
+            background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+            color: white;
+        }
+        
+        .morphology-bacilli {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+        }
+        
+        .morphology-spirochetes {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            color: white;
+        }
+        
+        /* Mortality Indicator */
+        .mortality-high {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            font-weight: 700;
+        }
+        
+        .mortality-low {
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+            color: white;
+            font-weight: 600;
+        }
+        
+        .mortality-moderate {
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+            color: white;
+            font-weight: 600;
+        }
+        
+        /* Section Headers */
+        .section-header {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            color: white;
+            padding: 20px 24px;
+            border-radius: 12px 12px 0 0;
+            margin: 0;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+        
+        /* Table Styling */
+        .dashboard-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+        
+        .dashboard-table th {
+            background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+            color: #475569;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            padding: 16px 20px;
+            text-align: left;
+            border-bottom: 2px solid #e2e8f0;
+            white-space: nowrap;
+        }
+        
+        .dashboard-table td {
+            padding: 16px 20px;
+            vertical-align: top;
+            border-bottom: 1px solid #e2e8f0;
+            color: #334155;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .dashboard-table td:first-child {
+            font-weight: 600;
+            color: #1e293b;
+            background: rgba(248, 250, 252, 0.5);
+        }
+        
+        /* Weil-Felix Badge */
+        .weil-felix-badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 13px;
+        }
+        
+        .weil-ox19 {
+            background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+            color: white;
+        }
+        
+        .weil-oxk {
+            background: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
+            color: white;
+        }
+        
+        .weil-ox2 {
+            background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
+            color: white;
+        }
+        
+        /* Vector Icons */
+        .vector-icon {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        /* Card Container */
+        .content-card {
+            margin-bottom: 32px;
+        }
+        
+        /* List Styling in Tables */
+        .feature-list {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+        
+        .feature-list li {
+            padding: 6px 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        
+        .feature-list li::before {
+            content: "•";
+            color: #6d28d9;
+            font-weight: bold;
+            font-size: 18px;
+            line-height: 1;
+        }
+        
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .section-title {
+                font-size: 16px;
+            }
+            
+            .dashboard-table th,
+            .dashboard-table td {
+                padding: 12px 16px;
+            }
+        }
+        
+        /* Scrollbar Styling */
+        .table-scroll::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+        
+        .table-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+        
+        .table-scroll::-webkit-scrollbar-thumb {
+            background: linear-gradient(90deg, #cbd5e1 0%, #94a3b8 100%);
+            border-radius: 4px;
+        }
+        
+        .table-scroll::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(90deg, #94a3b8 0%, #64748b 100%);
+        }
+        
+        /* Main Title Styling */
+        .main-title {
+            background: linear-gradient(135deg, #6d28d9 0%, #5b21b6 50%, #4c1d95 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Info Tooltip */
+        .info-tooltip {
+            position: relative;
+            cursor: help;
+        }
+        
+        .info-tooltip::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e293b;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+            z-index: 100;
+        }
+        
+        .info-tooltip:hover::after {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="p-6">
+    
+    <div class="max-w-7xl mx-auto">
+        
+        <!-- Main Title -->
+        <div class="text-center mb-10">
+            <h1 class="text-4xl font-extrabold main-title mb-2">Rickettsia Study Dashboard</h1>
+            <p class="text-slate-500 text-lg">Interactive Microbiology Learning Resource</p>
+        </div>
+        
+        <!-- Section 1: General Biological Properties -->
+        <div class="content-card glass-card">
+            <div class="section-header">
+                <h2 class="section-title"><i class="fas fa-microscope mr-3"></i>1. General Biological Properties & Classification</h2>
+            </div>
+            <div class="p-6">
+                <div class="grid gap-6">
+                    
+                    <!-- Definition Card -->
+                    <div class="bg-gradient-to-r from-slate-50 to-white rounded-xl p-5 border border-slate-200 hover:shadow-md transition-shadow">
+                        <div class="flex items-start gap-4">
+                            <div class="morphology-icon morphology-bacilli">
+                                <i class="fas fa-bacterium"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="font-bold text-lg text-slate-800 mb-2">Definition & Concept</h3>
+                                <ul class="feature-list text-slate-600">
+                                    <li><strong>Type:</strong> Prokaryotes; <span class="pill-badge badge-nonfermenter">Obligate Intracellular Parasites</span> (similar to gram-negative bacteria)</li>
+                                    <li><strong>Staining:</strong> <span class="feature-no"><i class="fas fa-times-circle"></i> Do NOT</span> stain with Gram stain</li>
+                                    <li><strong>Transmission:</strong> <span class="pill-badge badge-motile">Arthropod Vectors</span> (ticks, mites, lice, or fleas)</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Morphology Card -->
+                    <div class="bg-gradient-to-r from-slate-50 to-white rounded-xl p-5 border border-slate-200 hover:shadow-md transition-shadow">
+                        <div class="flex items-start gap-4">
+                            <div class="morphology-icon morphology-bacilli">
+                                <i class="fas fa-circle-notch"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="font-bold text-lg text-slate-800 mb-2">Morphology</h3>
+                                <ul class="feature-list text-slate-600">
+                                    <li><strong>Shape:</strong> <span class="pill-badge badge-nonfermenter">Pleomorphic Coccobacilli</span></li>
+                                    <li><strong>Size:</strong> Small (<span class="font-mono text-purple-600">Φ 0.3-1.0 µm</span>)</li>
+                                    <li><strong>Structure:</strong> Resemble Gram-negative in cell wall; contain DNA and RNA; <span class="feature-no"><i class="fas fa-minus-circle"></i> No</span> flagella and spores</li>
+                                    <li><strong>Replication:</strong> <span class="pill-badge badge-fermenter">Binary Fission</span></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Cultivation Card -->
+                    <div class="bg-gradient-to-r from-slate-50 to-white rounded-xl p-5 border border-slate-200 hover:shadow-md transition-shadow">
+                        <div class="flex items-start gap-4">
+                            <div class="morphology-icon morphology-cocci">
+                                <i class="fas fa-egg"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="font-bold text-lg text-slate-800 mb-2">Cultivation</h3>
+                                <ul class="feature-list text-slate-600">
+                                    <li><strong>Methods:</strong> Cultivated in living tissues (<span class="pill-badge badge-aerobe">Embryonated Chicken Eggs</span>, vertebrate cells) and yolk sacs</li>
+                                    <li><strong>Safety:</strong> <span class="warning text-red-600 font-semibold"><i class="fas fa-exclamation-triangle mr-1"></i> Cultivation is costly and hazardous</span> - aerosol transmission can easily occur</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Resistance Card -->
+                    <div class="bg-gradient-to-r from-slate-50 to-white rounded-xl p-5 border border-slate-200 hover:shadow-md transition-shadow">
+                        <div class="flex items-start gap-4">
+                            <div class="morphology-icon morphology-spirochetes">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="font-bold text-lg text-slate-800 mb-2">Resistance</h3>
+                                <div class="grid md:grid-cols-2 gap-4 mt-3">
+                                    <div class="bg-red-50 rounded-lg p-4 border border-red-200">
+                                        <h4 class="font-semibold text-red-800 mb-2"><i class="fas fa-times-circle mr-2"></i>Sensitive To</h4>
+                                        <ul class="text-sm text-red-700 space-y-1">
+                                            <li>• Heat (inactivated at 56℃ for 30 min)</li>
+                                            <li>• Antibiotics</li>
+                                        </ul>
+                                    </div>
+                                    <div class="bg-green-50 rounded-lg p-4 border border-green-200">
+                                        <h4 class="font-semibold text-green-800 mb-2"><i class="fas fa-check-circle mr-2"></i>Resistant To</h4>
+                                        <ul class="text-sm text-green-700 space-y-1">
+                                            <li>• Dryness (survive >1 year in dry tick feces)</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Classification Card -->
+                    <div class="bg-gradient-to-r from-slate-50 to-white rounded-xl p-5 border border-slate-200 hover:shadow-md transition-shadow">
+                        <div class="flex items-start gap-4">
+                            <div class="morphology-icon morphology-cocci">
+                                <i class="fas fa-sitemap"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="font-bold text-lg text-slate-800 mb-2">Classification</h3>
+                                <p class="text-slate-600 mb-3">5 in 6 genera are pathogenic to humans:</p>
+                                <div class="grid md:grid-cols-2 gap-4">
+                                    <div class="bg-purple-50 rounded-lg p-4 border border-purple-200">
+                                        <h4 class="font-semibold text-purple-800 mb-2"><i class="fas fa-bacterium mr-2"></i>Rickettsiaceae</h4>
+                                        <ul class="text-sm text-purple-700 space-y-1">
+                                            <li>• <em class="font-semibold">Rickettsia</em></li>
+                                            <li>• <em class="font-semibold">Orientia</em></li>
+                                        </ul>
+                                    </div>
+                                    <div class="bg-blue-50 rounded-lg p-4 border border-blue-200">
+                                        <h4 class="font-semibold text-blue-800 mb-2"><i class="fas fa-bug mr-2"></i>Anaplasmataceae</h4>
+                                        <ul class="text-sm text-blue-700 space-y-1">
+                                            <li>• <em class="font-semibold">Anaplasma</em></li>
+                                            <li>• <em class="font-semibold">Ehrlichia</em></li>
+                                            <li>• <em class="font-semibold">Neorickettsia</em></li>
+                                            <li>• <em class="font-semibold">Wolbachia</em></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+        
+        <!-- Section 2: Pathogenicity & Pathogenesis -->
+        <div class="content-card glass-card">
+            <div class="section-header" style="background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);">
+                <h2 class="section-title"><i class="fas fa-biohazard mr-3"></i>2. Pathogenicity & Pathogenesis</h2>
+            </div>
+            <div class="p-6">
+                <div class="grid gap-6">
+                    
+                    <!-- Routes of Infection -->
+                    <div class="bg-gradient-to-r from-red-50 to-white rounded-xl p-5 border border-red-200 hover:shadow-md transition-shadow">
+                        <h3 class="font-bold text-lg text-red-800 mb-3"><i class="fas fa-door-open mr-2"></i>Routes of Infection</h3>
+                        <div class="grid md:grid-cols-3 gap-4">
+                            <div class="bg-white rounded-lg p-4 border border-red-200 shadow-sm">
+                                <div class="text-center">
+                                    <i class="fas fa-bed-pulse text-3xl text-red-500 mb-2"></i>
+                                    <p class="font-semibold text-slate-700">1. Sting/Bite</p>
+                                    <p class="text-sm text-slate-500">or skin abrasion</p>
+                                </div>
+                            </div>
+                            <div class="bg-white rounded-lg p-4 border border-red-200 shadow-sm">
+                                <div class="text-center">
+                                    <i class="fas fa-wind text-3xl text-red-500 mb-2"></i>
+                                    <p class="font-semibold text-slate-700">2. Respiratory</p>
+                                    <p class="text-sm text-slate-500">Inhale aerosols</p>
+                                </div>
+                            </div>
+                            <div class="bg-white rounded-lg p-4 border border-red-200 shadow-sm">
+                                <div class="text-center">
+                                    <i class="fas fa-eye text-3xl text-red-500 mb-2"></i>
+                                    <p class="font-semibold text-slate-700">3. Eye Mucous</p>
+                                    <p class="text-sm text-slate-500">Membrane contact</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Virulence Factors -->
+                    <div class="bg-gradient-to-r from-orange-50 to-white rounded-xl p-5 border border-orange-200 hover:shadow-md transition-shadow">
+                        <h3 class="font-bold text-lg text-orange-800 mb-3"><i class="fas fa-skull-crossbones mr-2"></i>Virulence Factors</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-3 bg-white rounded-lg p-3 border border-orange-200">
+                                <span class="pill-badge badge-nonfermenter">LPS</span>
+                                <span class="text-slate-600">Endotoxin activity</span>
+                            </div>
+                            <div class="flex items-center gap-3 bg-white rounded-lg p-3 border border-orange-200">
+                                <span class="pill-badge badge-aerobe">Phospholipase A</span>
+                                <span class="text-slate-600">Destroys phagosome (allows bacterium to escape)</span>
+                            </div>
+                            <div class="flex items-center gap-3 bg-white rounded-lg p-3 border border-orange-200">
+                                <span class="pill-badge badge-anaerobe">Direct Injury</span>
+                                <span class="text-slate-600">To endothelial cells of small blood vessels</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Pathogenesis Process -->
+                    <div class="bg-gradient-to-r from-yellow-50 to-white rounded-xl p-5 border border-yellow-200 hover:shadow-md transition-shadow">
+                        <h3 class="font-bold text-lg text-yellow-800 mb-3"><i class="fas fa-procedures mr-2"></i>Pathogenesis Process</h3>
+                        <div class="relative">
+                            <div class="absolute left-8 top-0 bottom-0 w-1 bg-gradient-to-b from-yellow-400 to-yellow-600"></div>
+                            <div class="space-y-4">
+                                <div class="flex items-start gap-4 pl-2">
+                                    <div class="w-6 h-6 rounded-full bg-yellow-500 text-white flex items-center justify-center text-sm font-bold z-10">1</div>
+                                    <div>
+                                        <p class="font-semibold text-slate-800">Entry</p>
+                                        <p class="text-sm text-slate-600">Arthropod sting/bite, inhalation, or scratching</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-4 pl-2">
+                                    <div class="w-6 h-6 rounded-full bg-yellow-500 text-white flex items-center justify-center text-sm font-bold z-10">2</div>
+                                    <div>
+                                        <p class="font-semibold text-slate-800">Target</p>
+                                        <p class="text-sm text-slate-600">Preferentially infect <span class="pill-badge badge-motile">Endothelial Cells</span> of small blood vessels</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-4 pl-2">
+                                    <div class="w-6 h-6 rounded-full bg-yellow-500 text-white flex items-center justify-center text-sm font-bold z-10">3</div>
+                                    <div>
+                                        <p class="font-semibold text-slate-800">Phagocytosis</p>
+                                        <p class="text-sm text-slate-600">Induced in endothelial cells</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-4 pl-2">
+                                    <div class="w-6 h-6 rounded-full bg-yellow-500 text-white flex items-center justify-center text-sm font-bold z-10">4</div>
+                                    <div>
+                                        <p class="font-semibold text-slate-800">Escape</p>
+                                        <p class="text-sm text-slate-600">Bacterium escapes from phagosome via <span class="pill-badge badge-aerobe">Phospholipase A</span></p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-4 pl-2">
+                                    <div class="w-6 h-6 rounded-full bg-yellow-500 text-white flex items-center justify-center text-sm font-bold z-10">5</div>
+                                    <div>
+                                        <p class="font-semibold text-slate-800">Replication</p>
+                                        <p class="text-sm text-slate-600">Filopodium focal lysis (<em>R. rickettsii</em>) or Budding (<em>R. tsutsugamushi</em>)</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-4 pl-2">
+                                    <div class="w-6 h-6 rounded-full bg-yellow-500 text-white flex items-center justify-center text-sm font-bold z-10">6</div>
+                                    <div>
+                                        <p class="font-semibold text-slate-800">Dissemination</p>
+                                        <p class="text-sm text-slate-600">Enters bloodstream (endotoxemia)</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-4 pl-2">
+                                    <div class="w-6 h-6 rounded-full bg-yellow-500 text-white flex items-center justify-center text-sm font-bold z-10">7</div>
+                                    <div>
+                                        <p class="font-semibold text-slate-800">Organ Involvement</p>
+                                        <p class="text-sm text-slate-600">Spreads to many organs (skin, brain, heart)</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start gap-4 pl-2">
+                                    <div class="w-6 h-6 rounded-full bg-red-500 text-white flex items-center justify-center text-sm font-bold z-10">8</div>
+                                    <div>
+                                        <p class="font-semibold text-slate-800">Physiological Effects</p>
+                                        <div class="flex flex-wrap gap-2 mt-2">
+                                            <span class="pill-badge badge-nonfermenter">↓ Blood Volume</span>
+                                            <span class="pill-badge badge-nonfermenter">Blood Leakage</span>
+                                            <span class="pill-badge badge-nonfermenter">Vessel Destruction</span>
+                                            <span class="pill-badge badge-motile">Endotoxemia</span>
+                                            <span class="pill-badge badge-anaerobe">Shock</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Hallmark -->
+                    <div class="bg-gradient-to-r from-red-100 to-white rounded-xl p-5 border border-red-300 hover:shadow-md transition-shadow">
+                        <div class="flex items-center justify-center gap-4">
+                            <i class="fas fa-exclamation-circle text-4xl text-red-600"></i>
+                            <div class="text-center">
+                                <p class="text-sm text-red-600 font-semibold uppercase tracking-wide">Hallmark of Infection</p>
+                                <p class="text-3xl font-bold text-red-800">Vasculitis</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+        
+        <!-- Section 3: Comparison Table -->
+        <div class="content-card glass-card">
+            <div class="section-header" style="background: linear-gradient(135deg, #059669 0%, #047857 100%);">
+                <h2 class="section-title"><i class="fas fa-table mr-3"></i>3. Comparison of Major Rickettsial Diseases</h2>
+            </div>
+            <div class="p-6">
+                <div class="sticky-table-container">
+                    <div class="table-scroll">
+                        <table class="dashboard-table">
+                            <thead>
+                                <tr>
+                                    <th class="text-center bg-slate-100">Feature</th>
+                                    <th class="text-center bg-purple-100 text-purple-800 border-l-2 border-purple-300">
+                                        <i class="fas fa-landmark mr-2"></i>Epidemic Typhus<br>
+                                        <span class="text-xs font-normal">(Louse-borne typhus)</span>
+                                    </th>
+                                    <th class="text-center bg-blue-100 text-blue-800 border-l-2 border-blue-300">
+                                        <i class="fas fa-rat mr-2"></i>Endemic Typhus<br>
+                                        <span class="text-xs font-normal">(Murine typhus / Flea-borne)</span>
+                                    </th>
+                                    <th class="text-center bg-green-100 text-green-800 border-l-2 border-green-300">
+                                        <i class="fas fa-bug mr-2"></i>Scrub Typhus<br>
+                                        <span class="text-xs font-normal">(Mite-borne)</span>
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><i class="fas fa-microscope mr-2 text-slate-400"></i>Causative Organism</td>
+                                    <td><em class="font-semibold text-purple-700">Rickettsia prowazekii</em></td>
+                                    <td><em class="font-semibold text-blue-700">Rickettsia typhi</em></td>
+                                    <td><em class="font-semibold text-green-700">Orientia tsutsugamushi</em> <span class="text-xs text-slate-400">(formerly Rickettsia)</span></td>
+                                </tr>
+                                <tr>
+                                    <td><i class="fas fa-bug mr-2 text-slate-400"></i>Vector</td>
+                                    <td>
+                                        <div class="flex items-center gap-2">
+                                            <span class="morphology-icon morphology-bacilli" style="width:32px;height:32px;font-size:14px;">
+                                                <i class="fas fa-louse"></i>
+                                            </span>
+                                            <span class="pill-badge badge-nonfermenter">Body Louse</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="flex items-center gap-2">
+                                            <span class="morphology-icon morphology-bacilli" style="width:32px;height:32px;font-size:14px;">
+                                                <i class="fas fa-flea"></i>
+                                            </span>
+                                            <span class="pill-badge badge-aerobe">Rat Flea</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="flex items-center gap-2">
+                                            <span class="morphology-icon morphology-cocci" style="width:32px;height:32px;font-size:14px;">
+                                                <i class="fas fa-spider"></i>
+                                            </span>
+                                            <span class="pill-badge badge-motile">Mite</span>
+                                        </div>
+                                        <span class="text-xs text-slate-500">Larval stages/chigger - <em>Leptotrombidium</em></span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><i class="fas fa-store mr-2 text-slate-400"></i>Reservoir / Source</td>
+                                    <td>
+                                        <div class="flex items-center gap-2">
+                                            <i class="fas fa-user-injured text-purple-500"></i>
+                                            <span class="pill-badge badge-nonfermenter">Human</span>
+                                        </div>
+                                        <span class="text-xs text-slate-500">Patients</span>
+                                    </td>
+                                    <td>
+                                        <div class="flex items-center gap-2">
+                                            <i class="fas fa-mouse text-blue-500"></i>
+                                            <span class="pill-badge badge-fermenter">Wild Rodents</span>
+                                        </div>
+                                        <span class="text-xs text-slate-500">Rats</span>
+                                    </td>
+                                    <td>
+                                        <div class="flex items-center gap-2">
+                                            <i class="fas fa-paw text-green-500"></i>
+                                            <span class="pill-badge badge-aerobe">Wild Rodents</span>
+                                        </div>
+                                        <span class="text-xs text-slate-500">Rats, other small mammals</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><i class="fas fa-route mr-2 text-slate-400"></i>Transmission Mode</td>
+                                    <td>
+                                        <div class="space-y-2">
+                                            <p><span class="pill-badge badge-nonfermenter">Bite (feces)</span></p>
+                                            <p>Bite and defecate in the wound</p>
+                                            <p class="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded mt-2"><i class="fas fa-exclamation-triangle mr-1"></i>Occurs in crowded areas with poor sanitation</p>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="space-y-2">
+                                            <p>Cycle: <span class="pill-badge badge-aerobe">Rat ↔ Flea</span></p>
+                                            <p>Accidental: <span class="pill-badge badge-motile">Rat flea → Human</span></p>
+                                            <p class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded mt-2"><i class="fas fa-map-marker-alt mr-1"></i>Sporadic in tropical/subtropical coastal regions and ports</p>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div class="space-y-2">
+                                            <p class="font-semibold">Mite Life Cycle:</p>
+                                            <p><span class="pill-badge badge-fermenter">Egg → Larva (feeds on blood) → Nymph → Adult</span></p>
+                                            <p class="mt-1">Larva bites human</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><i class="fas fa-clock mr-2 text-slate-400"></i>Incubation Period</td>
+                                    <td class="text-center">
+                                        <span class="text-xl font-bold text-purple-700">5-15 days</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="text-xl font-bold text-blue-700">8-12 days</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="text-slate-400 italic">Not specified</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><i class="fas fa-stethoscope mr-2 text-slate-400"></i>Symptoms</td>
+                                    <td>
+                                        <ul class="feature-list text-sm">
+                                            <li>Fever, chills, headache</li>
+                                            <li>Myalgia, Arthralgia</li>
+                                            <li><span class="pill-badge badge-nonfermenter">Macular rash</span>: Starts on trunk → spreads to extremities</li>
+                                            <li>Macular rash can become hemorrhagic</li>
+                                        </ul>
+                                    </td>
+                                    <td>
+                                        <div class="flex items-center gap-2 mb-2">
+                                            <span class="feature-yes"><i class="fas fa-check"></i></span>
+                                            <span>Similar to epidemic typhus</span>
+                                        </div>
+                                        <p class="text-sm"><span class="pill-badge badge-fermenter">But MILDER</span></p>
+                                    </td>
+                                    <td>
+                                        <ul class="feature-list text-sm">
+                                            <li>Fever, headache</li>
+                                            <li><span class="pill-badge badge-aerobe">Spotted rash</span></li>
+                                            <li><span class="pill-badge badge-motile">Eschar</span> <span class="text-xs text-slate-400">(distinctive feature)</span></li>
+                                            <li>Swelling of the lymph glands</li>
+                                        </ul>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><i class="fas fa-complications mr-2 text-slate-400"></i>Complications</td>
+                                    <td>
+                                        <span class="pill-badge badge-nonfermenter">Myocarditis</span>
+                                        <span class="pill-badge badge-anaerobe ml-1">CNS dysfunction</span>
+                                    </td>
+                                    <td>
+                                        <span class="feature-yes"><i class="fas fa-check-circle"></i> No complications</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="text-slate-400 italic">Not listed</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><i class="fas fa-skull mr-2 text-slate-400"></i>Mortality</td>
+                                    <td class="text-center">
+                                        <span class="weil-felix-badge mortality-high">
+                                            <i class="fas fa-skull-crossbones mr-1"></i>High (60-70%)
+                                        </span>
+                                        <p class="text-xs text-slate-500 mt-1">in untreated cases</p>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="weil-felix-badge mortality-low">
+                                            <i class="fas fa-check mr-1"></i>&lt; 1%
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="text-slate-400 italic">Not listed</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td><i class="fas fa-flask mr-2 text-slate-400"></i>Weil-Felix Reaction<br><span class="text-xs font-normal">(Serology)</span></td>
+                                    <td class="text-center">
+                                        <span class="weil-felix-badge weil-ox19">
+                                            <i class="fas fa-vial mr-1"></i>OX-19
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="weil-felix-badge weil-ox19">
+                                            <i class="fas fa-vial mr-1"></i>OX-19
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="weil-felix-badge weil-oxk">
+                                            <i class="fas fa-vial mr-1"></i>OX-K
+                                        </span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Section 4: Laboratory Diagnosis, Treatment & Control -->
+        <div class="content-card glass-card">
+            <div class="section-header" style="background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);">
+                <h2 class="section-title"><i class="fas fa-flask-vial mr-3"></i>4. Laboratory Diagnosis, Treatment & Control</h2>
+            </div>
+            <div class="p-6">
+                <div class="grid gap-6">
+                    
+                    <!-- Direct Detection -->
+                    <div class="bg-gradient-to-r from-blue-50 to-white rounded-xl p-5 border border-blue-200 hover:shadow-md transition-shadow">
+                        <h3 class="font-bold text-lg text-blue-800 mb-3"><i class="fas fa-search mr-2"></i>Direct Detection</h3>
+                        <div class="grid md:grid-cols-3 gap-4">
+                            <div class="bg-white rounded-lg p-4 border border-blue-200 text-center">
+                                <i class="fas fa-tint text-4xl text-purple-500 mb-3"></i>
+                                <h4 class="font-semibold text-slate-700">Giemsa Stain</h4>
+                                <p class="text-sm text-slate-500 mt-1">Bluish purple color in tissues (e.g., skin biopsy)</p>
+                            </div>
+                            <div class="bg-white rounded-lg p-4 border border-blue-200 text-center">
+                                <i class="fas fa-microscope text-4xl text-green-500 mb-3"></i>
+                                <h4 class="font-semibold text-slate-700">Immunofluorescent Test</h4>
+                                <p class="text-sm text-slate-500 mt-1">Timely, rapid diagnostic procedure</p>
+                            </div>
+                            <div class="bg-white rounded-lg p-4 border border-blue-200 text-center">
+                                <i class="fas fa-dna text-4xl text-blue-500 mb-3"></i>
+                                <h4 class="font-semibold text-slate-700">Molecular Methods</h4>
+                                <p class="text-sm text-slate-500 mt-1">Also used for detection</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Serological Diagnosis -->
+                    <div class="bg-gradient-to-r from-purple-50 to-white rounded-xl p-5 border border-purple-200 hover:shadow-md transition-shadow">
+                        <h3 class="font-bold text-lg text-purple-800 mb-3"><i class="fas fa-vials mr-2"></i>Serological Diagnosis (Weil-Felix Reaction)</h3>
+                        <div class="bg-white rounded-lg p-4 border border-purple-200 mb-4">
+                            <p class="text-slate-600 mb-3"><strong>Definition:</strong> Agglutination test to detect rickettsial antibody using certain strains of <em>Proteus vulgaris</em> (OX-2, OX-19, OX-K)</p>
+                            <div class="flex flex-wrap gap-2 mb-3">
+                                <span class="warning bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm"><i class="fas fa-exclamation-triangle mr-1"></i>Nonspecific and insensitive</span>
+                                <span class="warning bg-red-100 text-red-800 px-3 py-1 rounded-full text-sm"><i class="fas fa-times-circle mr-1"></i>Must exclude Proteus infection</span>
+                            </div>
+                        </div>
+                        <h4 class="font-semibold text-slate-700 mb-3">Reaction Patterns:</h4>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="bg-gradient-to-r from-purple-100 to-white rounded-lg p-4 border border-purple-300">
+                                <h5 class="font-semibold text-purple-800 mb-2"><i class="fas fa-disease mr-2"></i>Epidemic Typhus <em>(R. prowazekii)</em></h5>
+                                <span class="weil-felix-badge weil-ox19">
+                                    <i class="fas fa-vial mr-1"></i>OX-19
+                                </span>
+                            </div>
+                            <div class="bg-gradient-to-r from-blue-100 to-white rounded-lg p-4 border border-blue-300">
+                                <h5 class="font-semibold text-blue-800 mb-2"><i class="fas fa-disease mr-2"></i>Murine Typhus <em>(R. typhi)</em></h5>
+                                <span class="weil-felix-badge weil-ox19">
+                                    <i class="fas fa-vial mr-1"></i>OX-19
+                                </span>
+                            </div>
+                            <div class="bg-gradient-to-r from-green-100 to-white rounded-lg p-4 border border-green-300">
+                                <h5 class="font-semibold text-green-800 mb-2"><i class="fas fa-disease mr-2"></i>Scrub Typhus <em>(O. tsutsugamushi)</em></h5>
+                                <span class="weil-felix-badge weil-oxk">
+                                    <i class="fas fa-vial mr-1"></i>OX-K
+                                </span>
+                            </div>
+                            <div class="bg-gradient-to-r from-red-100 to-white rounded-lg p-4 border border-red-300">
+                                <h5 class="font-semibold text-red-800 mb-2"><i class="fas fa-disease mr-2"></i>Rocky Mountain Spotted Fever <em>(R. rickettsii)</em></h5>
+                                <div class="flex gap-2">
+                                    <span class="weil-felix-badge weil-ox19">
+                                        <i class="fas fa-vial mr-1"></i>OX-19
+                                    </span>
+                                    <span class="weil-felix-badge weil-ox2">
+                                        <i class="fas fa-vial mr-1"></i>OX-2
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Treatment -->
+                    <div class="bg-gradient-to-r from-green-50 to-white rounded-xl p-5 border border-green-200 hover:shadow-md transition-shadow">
+                        <h3 class="font-bold text-lg text-green-800 mb-3"><i class="fas fa-pills mr-2"></i>Treatment</h3>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div>
+                                <h4 class="font-semibold text-green-700 mb-3 flex items-center gap-2">
+                                    <i class="fas fa-check-circle text-green-500"></i>Effective Treatments
+                                </h4>
+                                <div class="space-y-3">
+                                    <div class="bg-white rounded-lg p-4 border border-green-200">
+                                        <div class="flex items-center gap-3">
+                                            <span class="morphology-icon morphology-cocci" style="width:40px;height:40px;font-size:16px;">
+                                                <i class="fas fa-star"></i>
+                                            </span>
+                                            <div>
+                                                <p class="font-bold text-lg text-green-700">Doxycycline</p>
+                                                <p class="text-sm text-slate-500">Drug of Choice</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-3 bg-white rounded-lg p-3 border border-green-200">
+                                        <span class="pill-badge badge-aerobe">Tetracycline</span>
+                                        <span class="text-slate-600">Effective</span>
+                                    </div>
+                                    <div class="flex items-center gap-3 bg-white rounded-lg p-3 border border-green-200">
+                                        <span class="pill-badge badge-fermenter">Chloramphenicol</span>
+                                        <span class="text-slate-600">Effective</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold text-red-700 mb-3 flex items-center gap-2">
+                                    <i class="fas fa-times-circle text-red-500"></i>CONTRAINDICATED
+                                </h4>
+                                <div class="bg-gradient-to-r from-red-100 to-red-50 rounded-lg p-4 border border-red-300">
+                                    <div class="flex items-center gap-3">
+                                        <span class="morphology-icon morphology-spirochetes" style="width:40px;height:40px;font-size:16px;">
+                                            <i class="fas fa-ban"></i>
+                                        </span>
+                                        <div>
+                                            <p class="font-bold text-xl text-red-700">Sulfonamides</p>
+                                            <p class="text-sm text-red-600"><i class="fas fa-arrow-up mr-1"></i>They stimulate rickettsial growth</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Prevention & Control -->
+                    <div class="bg-gradient-to-r from-teal-50 to-white rounded-xl p-5 border border-teal-200 hover:shadow-md transition-shadow">
+                        <h3 class="font-bold text-lg text-teal-800 mb-3"><i class="fas fa-shield-virus mr-2"></i>Prevention & Control</h3>
+                        <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div class="bg-white rounded-lg p-4 border border-teal-200 text-center hover:shadow-md transition-shadow">
+                                <i class="fas fa-hands-wash text-3xl text-blue-500 mb-2"></i>
+                                <p class="font-semibold text-slate-700">Cleanliness</p>
+                                <p class="text-xs text-slate-500">Sanitation / Personal hygiene</p>
+                            </div>
+                            <div class="bg-white rounded-lg p-4 border border-teal-200 text-center hover:shadow-md transition-shadow">
+                                <i class="fas fa-tshirt text-3xl text-purple-500 mb-2"></i>
+                                <p class="font-semibold text-slate-700">Protective</p>
+                                <p class="text-xs text-slate-500">Wear protective clothing</p>
+                            </div>
+                            <div class="bg-white rounded-lg p-4 border border-teal-200 text-center hover:shadow-md transition-shadow">
+                                <i class="fas fa-spray-can text-3xl text-green-500 mb-2"></i>
+                                <p class="font-semibold text-slate-700">Insect Control</p>
+                                <p class="text-xs text-slate-500">Repellents, insecticides</p>
+                            </div>
+                            <div class="bg-white rounded-lg p-4 border border-teal-200 text-center hover:shadow-md transition-shadow opacity-75">
+                                <i class="fas fa-syringe text-3xl text-slate-400 mb-2"></i>
+                                <p class="font-semibold text-slate-700">Vaccine</p>
+                                <p class="text-xs text-slate-400">Under study</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="text-center mt-8 pb-8">
+            <p class="text-slate-400 text-sm">
+                <i class="fas fa-graduation-cap mr-2"></i>
+                Rickettsia Study Dashboard - Designed for Visual Memorization
+            </p>
+        </div>
+        
+    </div>
+    
+</body>
+</html>
